@@ -130,13 +130,26 @@
   function navInk(reveal) {
     if (!ink.isConnected) { nav.prepend(ink); nav.classList.add('has-ink'); }
     const active = nav.querySelector('.nav-link.active');
-    ink.style.opacity = active ? '1' : '0';
-    if (!active) return;
+    // No highlight while the active page sits inside a closed category (icon-only mode shows every item).
+    const iconOnly = root.classList.contains('sidebar-collapsed') && window.innerWidth >= 768;
+    const visible = !!active && (iconOnly || !active.closest('.nav-section:not(.open)'));
+    ink.style.opacity = visible ? '1' : '0';
+    if (!visible) return;
     ink.style.height = `${active.offsetHeight}px`;
     ink.style.transform = `translateY(${active.offsetTop}px)`;
     if (reveal && (active.offsetTop < nav.scrollTop || active.offsetTop + active.offsetHeight > nav.scrollTop + nav.clientHeight)) {
       nav.scrollTo({ top: active.offsetTop - nav.clientHeight / 2, behavior: off() ? 'auto' : 'smooth' });
     }
+  }
+  /* Keeps the highlight attached while categories slide open or shut. */
+  let following;
+  function followNav() {
+    clearTimeout(following);
+    const until = performance.now() + 320;
+    const step = () => { navInk(); if (performance.now() < until) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    navInk();
+    following = setTimeout(() => navInk(true), 340);
   }
   if ('ResizeObserver' in window) {
     const watch = new ResizeObserver(() => navInk());
@@ -177,5 +190,5 @@
   EC.actions.toTop = () => window.scrollTo({ top: 0, behavior: off() ? 'auto' : 'smooth' });
   onScroll();
 
-  EC.motion = { off, setMode, page, snapshot, navInk, progress };
+  EC.motion = { off, setMode, page, snapshot, navInk, followNav, progress };
 })(window.EC);

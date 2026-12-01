@@ -5,9 +5,10 @@
   const { esc } = EC.util;
   const root = document.documentElement;
 
+  const HOME = ['dashboard', 'Dashboard', 'layout-dashboard'];
   const NAV = [
     ['Academic Management', [
-      ['dashboard', 'Dashboard', 'layout-dashboard'], ['students', 'Students', 'graduation-cap'], ['staff', 'Teachers & Staff', 'users'],
+      ['students', 'Students', 'graduation-cap'], ['staff', 'Teachers & Staff', 'users'],
       ['classes', 'Classes & Sections', 'school'], ['attendance', 'Attendance', 'calendar-check'], ['exams', 'Examinations & Results', 'file-check-2'], ['timetable', 'Timetable', 'calendar-days']
     ]],
     ['Finance', [['fees', 'Fee Management', 'wallet'], ['salary', 'Salary & Staff Records', 'banknote'], ['accounts', 'Accounts & Expenses', 'receipt']]],
@@ -16,8 +17,28 @@
   ];
 
   const nav = $('#nav');
-  nav.innerHTML = NAV.map(([group, items]) => `<div class="nav-group">${esc(group)}</div>${items.map(([route, label, ic]) =>
-    `<a class="nav-link" href="#/${route}" data-route="${route}" title="${esc(label)}">${icon(ic)}<span>${esc(label)}</span></a>`).join('')}`).join('');
+  const navLink = ([route, label, ic]) => `<a class="nav-link" href="#/${route}" data-route="${route}" title="${esc(label)}">${icon(ic)}<span>${esc(label)}</span></a>`;
+  nav.innerHTML = navLink(HOME) + NAV.map(([group, items], i) => `
+    <div class="nav-section" data-routes="${items.map((item) => item[0]).join(' ')}">
+      <button type="button" class="nav-group" data-action="toggleSection" aria-expanded="false" aria-controls="navSection${i}"><span>${esc(group)}</span>${icon('chevron-down')}</button>
+      <div class="nav-items" id="navSection${i}"><div>${items.map(navLink).join('')}</div></div>
+    </div>`).join('');
+
+  /* One category is open at a time, so the menu fits without scrolling. */
+  const sections = $$('.nav-section', nav);
+  function openSection(target) {
+    sections.forEach((section) => {
+      const open = section === target;
+      section.classList.toggle('open', open);
+      $('.nav-group', section).setAttribute('aria-expanded', String(open));
+    });
+  }
+  function showRouteSection(name) {
+    const owner = sections.find((s) => s.dataset.routes.split(' ').includes(name));
+    sections.forEach((s) => s.classList.toggle('current', s === owner));
+    if (owner) openSection(owner);
+    else if (!sections.some((s) => s.classList.contains('open'))) openSection(sections[0]);
+  }
 
   /* ---------- Router ---------- */
   const main = $('#main');
@@ -67,7 +88,8 @@
       a.classList.toggle('active', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    EC.motion.navInk(true);
+    showRouteSection(route.name);
+    EC.motion.followNav();
     EC.motion.progress();
     clearTimeout(loadTimer);
     window.scrollTo(0, 0);
@@ -146,6 +168,11 @@
   });
   Object.assign(EC.actions, {
     toggleSidebar() { EC.db.kv.set('sidebarCollapsed', root.classList.toggle('sidebar-collapsed')); },
+    toggleSection(d, button) {
+      const section = button.closest('.nav-section');
+      openSection(section.classList.contains('open') ? null : section);
+      EC.motion.followNav();
+    },
     openDrawer() { root.classList.add('drawer-open'); setTimeout(() => { const a = $('.nav-link.active'); if (a) a.focus(); }, 300); },
     closeDrawer() { root.classList.remove('drawer-open'); },
     skipToMain() { main.focus(); },
