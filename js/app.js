@@ -24,20 +24,22 @@
       <div class="nav-items" id="navSection${i}"><div>${items.map(navLink).join('')}</div></div>
     </div>`).join('');
 
-  /* One category is open at a time, so the menu fits without scrolling. */
+  /* Opening a category closes the others, so the menu stays short.
+     On first load the first category is open, plus the current page's if it lives elsewhere. */
   const sections = $$('.nav-section', nav);
-  function openSection(target) {
-    sections.forEach((section) => {
-      const open = section === target;
-      section.classList.toggle('open', open);
-      $('.nav-group', section).setAttribute('aria-expanded', String(open));
-    });
-  }
+  let firstLoad = true;
+  const setSection = (section, open) => {
+    section.classList.toggle('open', open);
+    $('.nav-group', section).setAttribute('aria-expanded', String(open));
+  };
+  const openSection = (target) => sections.forEach((section) => setSection(section, section === target));
   function showRouteSection(name) {
     const owner = sections.find((s) => s.dataset.routes.split(' ').includes(name));
     sections.forEach((s) => s.classList.toggle('current', s === owner));
-    if (owner) openSection(owner);
-    else if (!sections.some((s) => s.classList.contains('open'))) openSection(sections[0]);
+    if (firstLoad) {
+      firstLoad = false;
+      sections.forEach((s, i) => setSection(s, i === 0 || s === owner));
+    } else if (owner && !owner.classList.contains('open')) openSection(owner);
   }
 
   /* ---------- Router ---------- */
@@ -170,7 +172,8 @@
     toggleSidebar() { EC.db.kv.set('sidebarCollapsed', root.classList.toggle('sidebar-collapsed')); },
     toggleSection(d, button) {
       const section = button.closest('.nav-section');
-      openSection(section.classList.contains('open') ? null : section);
+      if (section.classList.contains('open')) setSection(section, false);
+      else openSection(section);
       EC.motion.followNav();
     },
     openDrawer() { root.classList.add('drawer-open'); setTimeout(() => { const a = $('.nav-link.active'); if (a) a.focus(); }, 300); },
