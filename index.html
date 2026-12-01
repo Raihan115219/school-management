@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>EduCore — School Management System</title>
+  <meta name="description" content="EduCore frontend demo: Everything Your School Needs, In One Place.">
+  <meta name="theme-color" content="#0F766E">
+  <link rel="icon" href="assets/icons/logo.svg" type="image/svg+xml">
+
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: { extend: { colors: { brand: '#0F766E', accent: '#E11D48', ink: '#111827', muted: '#6B7280', line: '#E5E7EB' } } }
+      };
+    }
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/motion.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link" data-action="skipToMain">Skip to content</a>
+
+  <div id="app" class="app">
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <img src="assets/icons/logo.svg" alt="" width="38" height="38">
+        <div class="brand-text">
+          <strong>EduCore</strong>
+          <span id="brandSchool">Navjyoti Public School</span>
+        </div>
+        <button class="icon-btn drawer-close" data-action="closeDrawer" aria-label="Close menu"><i data-lucide="x"></i></button>
+      </div>
+      <nav id="nav" class="nav"></nav>
+      <div class="side-foot">
+        <div class="school-card">
+          <i data-lucide="map-pin"></i>
+          <div><strong>Main Campus</strong><span>New Delhi, India</span></div>
+        </div>
+        <a class="nav-link" href="#/settings" data-route="settings" title="Settings"><i data-lucide="settings"></i><span>Settings</span></a>
+        <button class="nav-link" data-action="signOut" title="Logout"><i data-lucide="log-out"></i><span>Logout</span></button>
+        <button class="side-user" data-action="myProfile" title="My Profile">
+          <span class="avatar avatar-teal" aria-hidden="true">AS</span>
+          <span class="side-user-text"><strong id="sideUserName">Aarav Sharma</strong><span>School Admin</span></span>
+        </button>
+      </div>
+    </aside>
+    <div id="backdrop" class="backdrop" data-action="closeDrawer"></div>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button class="icon-btn only-mobile" data-action="openDrawer" aria-label="Open menu" aria-controls="sidebar"><i data-lucide="menu"></i></button>
+        <button class="icon-btn not-mobile" data-action="toggleSidebar" aria-label="Collapse or expand sidebar"><i data-lucide="panel-left"></i></button>
+
+        <div class="search" id="searchBox" role="search">
+          <i data-lucide="search"></i>
+          <input id="globalSearch" type="search" autocomplete="off" placeholder="Search students, teachers, classes, receipts…" aria-label="Search the school records" aria-controls="searchResults">
+          <kbd class="not-mobile">/</kbd>
+          <div id="searchResults" class="search-results" hidden></div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-btn only-compact" data-action="toggleSearch" aria-label="Search"><i data-lucide="search"></i></button>
+
+          <div class="dropdown">
+            <button class="btn btn-primary btn-quick" data-menu aria-haspopup="true" aria-expanded="false" aria-label="Quick action"><i data-lucide="plus"></i><span>Quick action</span></button>
+            <div class="menu" role="menu">
+              <button role="menuitem" data-action="addStudent"><i data-lucide="user-plus"></i>Add Student</button>
+              <button role="menuitem" data-action="collectFee"><i data-lucide="wallet"></i>Collect Fee</button>
+              <button role="menuitem" data-action="markAttendance"><i data-lucide="calendar-check"></i>Mark Attendance</button>
+              <button role="menuitem" data-action="addStaff"><i data-lucide="briefcase"></i>Add Teacher</button>
+              <button role="menuitem" data-action="createNotice"><i data-lucide="megaphone"></i>Create Notice</button>
+            </div>
+          </div>
+
+          <div class="dropdown school-select">
+            <button class="btn btn-ghost" data-menu aria-haspopup="true" aria-expanded="false"><i data-lucide="school"></i><span>Main Campus</span><i data-lucide="chevron-down"></i></button>
+            <div class="menu" role="menu">
+              <button role="menuitem" data-action="selectCampus" data-campus="Main Campus"><i data-lucide="check"></i>Main Campus · Dwarka</button>
+              <button role="menuitem" data-action="selectCampus" data-campus="Rohini Campus"><i data-lucide="building-2"></i>Rohini Campus</button>
+              <button role="menuitem" data-action="selectCampus" data-campus="Saket Campus"><i data-lucide="building-2"></i>Saket Campus</button>
+            </div>
+          </div>
+
+          <div class="dropdown">
+            <button class="icon-btn" data-menu aria-haspopup="true" aria-expanded="false" aria-label="Notifications"><i data-lucide="bell"></i><span id="notifBadge" class="dot-badge"></span></button>
+            <div class="menu menu-wide" id="notifMenu" role="menu"></div>
+          </div>
+
+          <div class="dropdown">
+            <button class="profile-btn" data-menu aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
+              <span class="avatar avatar-teal" aria-hidden="true">AS</span>
+              <span class="profile-text"><strong id="topUserName">Aarav Sharma</strong><span>School Admin</span></span>
+              <i data-lucide="chevron-down" class="not-mobile"></i>
+            </button>
+            <div class="menu" role="menu">
+              <button role="menuitem" data-action="myProfile"><i data-lucide="user-round"></i>My Profile</button>
+              <button role="menuitem" data-action="goSettings"><i data-lucide="settings"></i>School Settings</button>
+              <hr>
+              <button role="menuitem" data-action="signOut" class="danger"><i data-lucide="log-out"></i>Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="main" class="main" tabindex="-1"></main>
+      <footer class="app-foot">EduCore · Frontend demonstration with fictional data. No real authentication, encryption or payment processing.</footer>
+    </div>
+  </div>
+
+  <div id="signedOut" class="signed-out" hidden>
+    <div class="card signed-card">
+      <img src="assets/icons/logo.svg" alt="" width="52" height="52">
+      <h2>You are signed out</h2>
+      <p>This is a demo session. No real account or password is involved.</p>
+      <button class="btn btn-primary" data-action="signIn"><i data-lucide="log-in"></i>Return to demo</button>
+    </div>
+  </div>
+
+  <nav class="tabbar" aria-label="Quick navigation">
+    <a href="#/dashboard" data-route="dashboard"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+    <a href="#/students" data-route="students"><i data-lucide="graduation-cap"></i><span>Students</span></a>
+    <a href="#/fees" data-route="fees"><i data-lucide="wallet"></i><span>Fees</span></a>
+    <a href="#/attendance" data-route="attendance"><i data-lucide="calendar-check"></i><span>Attendance</span></a>
+    <button type="button" data-action="openDrawer" aria-controls="sidebar"><i data-lucide="menu"></i><span>More</span></button>
+  </nav>
+  <button type="button" id="toTop" class="to-top" data-action="toTop" aria-label="Back to top"><i data-lucide="arrow-up"></i></button>
+  <div id="routeProgress" class="route-progress" aria-hidden="true"></div>
+
+  <div id="modalRoot"></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <noscript><p style="padding:2rem">EduCore needs JavaScript to run.</p></noscript>
+
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/fees.js"></script>
+  <script src="js/students.js"></script>
+  <script src="js/staff.js"></script>
+  <script src="js/academics.js"></script>
+  <script src="js/modules.js"></script>
+  <script src="js/finance.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
